@@ -42,6 +42,9 @@ local todo_app_tag = "todo_app"
 -- Apply default opacity to all windows except fullscreen
 hl.window_rule({ match = { fullscreen = false }, opacity = vars.windowOpacity .. " override" })
 
+-- Don't lock or turn off the screen while a fullscreen window is visible
+hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
+
 -- Center all floating windows except xwayland windows (xwayland popups count as windows)
 hl.window_rule({ match = { float = true, xwayland = false }, center = true })
 

@@ -42,6 +42,31 @@
     "dashboard": {
         "showOnHover": false
     },
+    "general": {
+        "idle": {
+            "timeouts": [
+                {
+                    "timeout": 180,
+                    "idleAction": "lock"
+                },
+                {
+                    "timeout": 300,
+                    "idleAction": "dpms off",
+                    "returnAction": "dpms on"
+                },
+                {
+                    "timeout": 600,
+                    "idleAction": ["suspendThenHibernate"]
+                },
+                {
+                    "timeout": 300,
+                    "respectInhibitors": false,
+                    "idleAction": ["sh", "-c", "[ \"$(caelestia shell lock isLocked)\" = true ] && hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })'"],
+                    "returnAction": "dpms on"
+                }
+            ]
+        }
+    },
     "services": {
         "audioIncrement": 0.05,
         "clockFormat": "TwentyFourHour",
