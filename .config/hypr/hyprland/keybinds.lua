@@ -78,23 +78,23 @@ create_bind("CTRL + SUPER + ALT + R", hl.dsp.exec_cmd("caelestia shell -k"), rel
 
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    create_bind(extend_keybind(vars.kbGoToWs, key), fn.wsaction("focus", "", i))
-    create_bind(extend_keybind(vars.kbMoveWinToWs, key), fn.wsaction("move", "", i))
-    create_bind(extend_keybind(vars.kbGoToWsGroup, key), fn.wsaction("focus", "group", i))
-    create_bind(extend_keybind(vars.kbMoveWinToWsGroup, key), fn.wsaction("move", "group", i))
+    create_bind(extend_keybind(vars.kbGoToWs, key), fn.wsaction("focus", 1, i))
+    create_bind(extend_keybind(vars.kbMoveWinToWs, key), fn.wsaction("move", 1, i))
+    create_bind(extend_keybind(vars.kbGoToWsGroup, key), fn.wsaction("focus", 2, i))
+    create_bind(extend_keybind(vars.kbMoveWinToWsGroup, key), fn.wsaction("move", 2, i))
 end
 
--- Go to workspace -1/+1
-create_bind(vars.kbPrevWs, hl.dsp.focus({ workspace = "-1" }), repeating_unless_mouse)
-create_bind(vars.kbNextWs, hl.dsp.focus({ workspace = "+1" }), repeating_unless_mouse)
+-- Go to previous/next workspace on this monitor
+create_bind(vars.kbPrevWs, fn.wsmonitor("focus", -1), repeating_unless_mouse)
+create_bind(vars.kbNextWs, fn.wsmonitor("focus", 1), repeating_unless_mouse)
 
--- Go to workspace group -1/+1
-create_bind(vars.kbPrevWsGroup, hl.dsp.focus({ workspace = "-10" }), repeating_unless_mouse)
-create_bind(vars.kbNextWsGroup, hl.dsp.focus({ workspace = "+10" }), repeating_unless_mouse)
+-- Switch between workspace set 1 (1-10) and set 2 (11-20)
+create_bind(vars.kbPrevWsGroup, fn.wsrelative("focus", -10), repeating_unless_mouse)
+create_bind(vars.kbNextWsGroup, fn.wsrelative("focus", 10), repeating_unless_mouse)
 
--- Move window to workspace -1/+1
-create_bind(vars.kbMoveWinToWsNext, hl.dsp.window.move({ workspace = "+1" }), repeating_unless_mouse)
-create_bind(vars.kbMoveWinToWsPrev, hl.dsp.window.move({ workspace = "-1" }), repeating_unless_mouse)
+-- Move window to previous/next workspace on this monitor
+create_bind(vars.kbMoveWinToWsNext, fn.wsmonitor("move", 1), repeating_unless_mouse)
+create_bind(vars.kbMoveWinToWsPrev, fn.wsmonitor("move", -1), repeating_unless_mouse)
 
 -- Move window to/from special workspace
 create_bind(vars.kbMoveWinToWsSpecial, hl.dsp.window.move({ workspace = "special:special" }))

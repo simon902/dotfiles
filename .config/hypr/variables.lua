@@ -56,13 +56,13 @@ return {
     sleepGestureCmd            = "systemctl suspend-then-hibernate",
 
     -- Monitors
-    maxWorkspace               = 200,     -- 20 decades of workspace-group paging; comfortably more than anyone uses
+    maxWorkspace               = 20,      -- two sets of 10: 1-10 (Super + N) and 11-20 (Ctrl + Super + N)
 
     ------------------
     ---- KEYBINDS ----
     ------------------
 
-    -- Modifier only, the actual binds will be mod + 0-9. These should be strings and not arrays.
+    -- Modifier only, the actual binds will be mod + 0-9. GoToWs/MoveWinToWs: 1-10, the Group variants: 11-20. These should be strings and not arrays.
     kbGoToWs                   = "SUPER",
     kbGoToWsGroup              = "CTRL + SUPER",
     kbMoveWinToWs              = "SUPER + SHIFT",

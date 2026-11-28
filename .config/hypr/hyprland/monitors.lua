@@ -1,9 +1,9 @@
 -- Dynamic workspace layout
 --
--- Single monitor: 1-10
+-- Single monitor: 1-20
 -- Double monitor:
---    Main:   1-5
---    Second: 6-10
+--    Main:   1-5, 11-15
+--    Second: 6-10, 16-20
 --
 -- Per-host monitor setup in hosts/<hostname>.lua:
 --    primaryMonitor:   main monitor

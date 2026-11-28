@@ -1,18 +1,70 @@
-local function wsaction(action, range, i)
+local vars = require("variables")
+
+local function dispatch_ws(action, z)
+    if action == "move" then
+        return hl.dispatch(hl.dsp.window.move({ workspace = z }))
+    end
+    return hl.dispatch(hl.dsp.focus({ workspace = z }))
+end
+
+-- Absolute workspace: set 1 is 1-10, set 2 is 11-20 (i = 1-10)
+local function wsaction(action, set, i)
+    return function()
+        return dispatch_ws(action, (set - 1) * 10 + i)
+    end
+end
+
+-- Relative workspace, clamped to 1..maxWorkspace so scrolling can't run off
+local function wsrelative(action, delta)
     return function()
         local activews = hl.get_active_workspace()
-        if activews then
-            local id       = activews.id
-            local position = ((id - 1) % 10) + 1
-            local s        = (i - 1) * 10 + position
-            local t        = math.floor((id - 1) / 10) * 10 + i
-            local z        = (range == "group") and s or t
+        if not activews or activews.id < 1 then return end
+        local z = math.max(1, math.min(vars.maxWorkspace, activews.id + delta))
+        if z ~= activews.id then
+            return dispatch_ws(action, z)
+        end
+    end
+end
 
-            if action == "move" then
-                return hl.dispatch(hl.dsp.window.move({ workspace = z }))
-            else
-                return hl.dispatch(hl.dsp.focus({ workspace = z }))
-            end
+-- Workspaces that live on the same monitor as workspace id, in order.
+-- Two monitors: primary 1-5, 11-15, ...; secondary 6-10, 16-20, ...
+-- One monitor: all of 1..maxWorkspace
+local function monitor_workspaces(id)
+    local ring = {}
+    if #hl.get_monitors() < 2 then
+        for ws = 1, vars.maxWorkspace do ring[#ring + 1] = ws end
+        return ring
+    end
+    local half = (((id - 1) % 10) + 1 <= 5) and 0 or 5
+    for base = 0, vars.maxWorkspace - 1, 10 do
+        for k = 1, 5 do ring[#ring + 1] = base + half + k end
+    end
+    return ring
+end
+
+-- Step through the workspaces of one monitor, clamped at both ends.
+-- from: workspace id to step from (defaults to the active workspace),
+-- so the bar can pass the workspace of the monitor it was scrolled on.
+local function wsmonitor(action, delta, from)
+    return function()
+        local start = from
+        if not start then
+            local activews = hl.get_active_workspace()
+            start = activews and activews.id
+        end
+        if not start or start < 1 then return end
+
+        local ring = monitor_workspaces(start)
+        local index
+        for k, ws in ipairs(ring) do
+            if ws == start then index = k break end
+        end
+        -- Outside the ring (e.g. a leftover high workspace): snap to an end
+        if not index then index = (delta < 0) and #ring + 1 or 0 end
+
+        local z = ring[math.max(1, math.min(#ring, index + delta))]
+        if z ~= start then
+            return dispatch_ws(action, z)
         end
     end
 end
@@ -284,6 +336,8 @@ return {
     resize_by_screen     = resize_by_screen,
     resize_active_window = resize_active_window,
     wsaction             = wsaction,
+    wsrelative           = wsrelative,
+    wsmonitor            = wsmonitor,
     move_actions         = move_actions,
     toggle               = toggle,
 }
