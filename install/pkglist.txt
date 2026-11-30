@@ -71,6 +71,7 @@ git
 git-delta
 gitg
 gnome-calculator
+gnome-keyring
 grep
 groff
 grub
