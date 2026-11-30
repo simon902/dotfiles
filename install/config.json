@@ -26,6 +26,8 @@
     ".icons/default",
     ".local/scripts",
     ".local/share/applications",
+    ".zotero/zotero/profiles.ini",
+    ".zotero/zotero/default/user.js",
     ".gdbinit",
     ".gitconfig",
     ".gitconfig-local",
