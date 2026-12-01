@@ -5,6 +5,10 @@
 [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ] &&
     . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 
+export PATH="$HOME/.local/scripts:$HOME/.local/bin:$PATH"
+systemctl --user import-environment PATH
+dbus-update-activation-environment PATH 2>/dev/null
+
 # Setting XCURSOR_PATH replaces the default dirs, so list them again next to Nix's
 export XCURSOR_PATH="$HOME/.icons:$HOME/.local/share/icons:$HOME/.nix-profile/share/icons:/usr/share/icons:/usr/share/pixmaps"
 

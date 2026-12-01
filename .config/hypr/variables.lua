@@ -7,7 +7,7 @@ return {
 
     -- Apps
     terminal                   = "alacritty",
-    browser                    = "zen-browser || flatpak run app.zen_browser.zen", -- Arch (AUR) || Flatpak
+    browser                    = "zen-browser",
     editor                     = "codium",
     fileExplorer               = "thunar",
     audioSettings              = "pwvucontrol",
