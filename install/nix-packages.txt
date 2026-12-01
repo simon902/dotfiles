@@ -17,6 +17,8 @@ nixpkgs#starship
 nixpkgs#fzf
 nixpkgs#nitch
 nixpkgs#vivid
+nixpkgs#neovim
+nixpkgs#bat
 
 # Apps
 nixpkgs#alacritty
