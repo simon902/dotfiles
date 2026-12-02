@@ -36,6 +36,8 @@ user_pref("extensions.zotero.export.translatorSettings", "{\"exportNotes\":false
 // Better BibTeX
 user_pref("extensions.zotero.translators.better-bibtex.citekeyFormat", "auth.lower + year + shorttitle(1, 1).lower");
 user_pref("extensions.zotero.translators.better-bibtex.citekeyFormatEditing", "auth.lower + year + shorttitle(1, 1).lower");
+// Words skipped when building the citation key
+user_pref("extensions.zotero.translators.better-bibtex.skipWords", "a,ab,aboard,about,above,across,after,against,al,along,amid,among,an,and,anti,around,as,at,before,behind,below,beneath,beside,besides,between,beyond,but,by,d,da,das,de,del,dell,dello,dei,degli,della,dell,delle,dem,den,der,des,despite,die,do,down,du,during,ein,eine,einem,einen,einer,eines,el,en,et,except,for,from,gli,i,il,in,inside,into,is,l,la,las,le,les,like,lo,los,near,nor,of,off,on,onto,or,over,past,per,plus,round,save,since,so,some,sur,than,the,through,to,toward,towards,un,una,unas,under,underneath,une,unlike,uno,unos,until,up,upon,versus,via,von,while,with,within,without,yet,zu,zum,poster");
 user_pref("extensions.zotero.translators.better-bibtex.fillKeyAfter", 1);
 user_pref("extensions.zotero.translators.better-bibtex.DOIandURL", "doi");
 user_pref("extensions.zotero.translators.better-bibtex.bibtexURL", "url");
