@@ -25,7 +25,8 @@ nixpkgs#alacritty
 nixpkgs#pwvucontrol
 nixpkgs#flameshot
 
-# Fonts and cursor
+# Fonts, cursor and GTK theme
 nixpkgs#nerd-fonts.roboto-mono
 nixpkgs#nerd-fonts.jetbrains-mono
 nixpkgs#bibata-cursors
+nixpkgs#adw-gtk3
