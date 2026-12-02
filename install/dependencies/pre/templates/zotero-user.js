@@ -20,6 +20,9 @@ user_pref("extensions.zotero.baseAttachmentPath", "@HOME@/Literature");
 user_pref("extensions.zotero.saveRelativeAttachmentPath", true);
 user_pref("extensions.zotero.autoRenameFiles.linked", true);
 user_pref("extensions.zotmoov.dst_dir", "@HOME@/Literature");
+// Delete the linked file from disk when its attachment is permanently deleted
+// (i.e. when it is removed from Zotero's trash, not when it is moved to the trash)
+user_pref("extensions.zotmoov.delete_files", true);
 
 // Sync: library data via Zotero Sync, files via Syncthing only.
 // No file upload to Zotero Storage, and no automatic web page snapshots
