@@ -96,6 +96,39 @@ def handleDependencies(dependency_type : DependencyType):
         runExecutable(dependency, CONFIG_ROOT_PATH, template_path)
 
 
+def installPackages():
+    # Arch only: pkglist.txt via pacman, aur.txt via yay (other hosts get Nix packages in a post step)
+    if not shutil.which("pacman"):
+        return
+
+    while True:
+        print("Install missing packages from pkglist.txt and aur.txt? y/N:")
+        answer = input("==> ")
+        if answer in ("", "y", "n"):
+            break
+        print("Input \"y\" or \"n\"!")
+
+    if answer != "y":
+        return
+
+    def readList(name):
+        lines = (CONFIG_ROOT_PATH / "install" / name).read_text().splitlines()
+        return [line.strip() for line in lines if line.strip()]
+
+    # Skip entries that vanished from the repos instead of letting pacman abort
+    repo_pkgs = set(subprocess.run(["pacman", "-Slq"], capture_output=True, text=True).stdout.split())
+    pkgs = readList("pkglist.txt")
+    missing = [p for p in pkgs if p not in repo_pkgs]
+    if missing:
+        print("Not in repos, skipping: " + " ".join(missing))
+    subprocess.run(["sudo", "pacman", "-S", "--needed", *[p for p in pkgs if p in repo_pkgs]])
+
+    if shutil.which("yay"):
+        subprocess.run(["yay", "-S", "--needed", *readList("aur.txt")])
+    else:
+        print("yay not found, skipping aur.txt")
+
+
 def createDirectory(path : Path):
     path.mkdir(parents=True, exist_ok=True)
 
@@ -163,6 +196,7 @@ def main():
 
     do_backup = checkForBackup(config)
 
+    installPackages()
     handleDependencies(DependencyType.PRE)
     createDirectories(config)
 
