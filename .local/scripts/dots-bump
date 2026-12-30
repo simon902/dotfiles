@@ -48,15 +48,21 @@ if [ "$what" = all ] || [ "$what" = caelestia ]; then
         echo "$new new upstream commits (newest first):"
         git -C "$SHELL_DIR" log --oneline --no-decorate HEAD..upstream/main | head -30
         [ "$new" -gt 30 ] && echo "..."
+        backup="backup/$(date +%F)"
         cat <<EOF
 
-To merge them into your fork (branch custom):
+To rebase your fork (branch custom) onto them:
   cd $SHELL_DIR
-  git merge upstream/main     # resolve conflicts if any
-  git push
-Then rebuild and record the new fork commit in the dotfiles:
-  dots-update
-  git -C $REPO add .config/quickshell/caelestia && git -C $REPO commit -m 'Caelestia: Merge upstream'
+  git branch $backup          # older dotfiles commits still need these commits
+  git rebase upstream/main     # resolve conflicts if any; undo: git reset --hard $backup
+Then record the new fork commit (before dots-update!), rebuild and restart:
+  git -C $REPO add .config/quickshell/caelestia
+  $REPO/install/dependencies/post/caelestiaShell.sh $REPO
+  caelestia shell restart -d
+If everything works, push the fork first, then commit:
+  git push --force-with-lease origin custom $backup
+  git -C $REPO commit -m 'Caelestia: Rebase onto upstream' .config/quickshell/caelestia
+Your own changes: git log upstream/main..custom
 EOF
     fi
 fi

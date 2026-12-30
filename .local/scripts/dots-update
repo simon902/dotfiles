@@ -20,8 +20,20 @@ else
     git -C "$REPO" pull --ff-only || warn "dotfiles: git pull failed"
 fi
 git -C "$REPO" submodule update --init .config/zsh/plugins || warn "zsh plugins: submodule update failed"
-# --merge keeps the fork on its branch instead of detaching it
-git -C "$REPO" submodule update --init --merge .config/quickshell/caelestia || warn "caelestia: submodule update failed"
+# The fork is rebased onto upstream, so move branch custom to the recorded commit instead of
+# merging (that would bring the old commits back). Never drop commits that aren't pushed yet.
+recorded=$(git -C "$REPO" rev-parse :.config/quickshell/caelestia)
+if [ -e "$SHELL_DIR/.git" ] && [ "$(git -C "$SHELL_DIR" rev-parse HEAD)" != "$recorded" ] &&
+    [ -n "$(git -C "$SHELL_DIR" rev-list -n1 HEAD custom --not --remotes)" ]; then
+    warn "caelestia: fork has unpushed commits, skipped its update (push them, or git add the submodule)"
+elif git -C "$REPO" submodule update --init .config/quickshell/caelestia; then
+    # Back onto the branch, unless that would drop unpushed commits on it
+    if [ -z "$(git -C "$SHELL_DIR" rev-list -n1 custom --not --remotes HEAD 2>/dev/null)" ]; then
+        git -C "$SHELL_DIR" checkout -q -B custom || warn "caelestia: switching to branch custom failed"
+    fi
+else
+    warn "caelestia: submodule update failed"
+fi
 
 if command -v pacman >/dev/null; then
     step "Packages (yay)"
@@ -65,14 +77,14 @@ if git -C "$SHELL_DIR" fetch -q upstream 2>/dev/null; then
     [ "$new" -gt 0 ] && echo "caelestia upstream: $new new commits"
 fi
 
-# Not `caelestia shell -r`: after a Nix upgrade the CLI only knows the new build's path,
+# Not `caelestia shell restart`: after a Nix upgrade the CLI only knows the new build's path,
 # so it can't stop the old shell and two run at once (doubled bar/border space)
 CAELESTIA_PROC='quickshell.*caelestia|qs -c caelestia'
 if pgrep -f "$CAELESTIA_PROC" >/dev/null; then
     step "Restarting Caelestia"
     pkill -f "$CAELESTIA_PROC"
     for _ in $(seq 20); do pgrep -f "$CAELESTIA_PROC" >/dev/null || break; sleep 0.25; done
-    caelestia shell -d >/dev/null 2>&1 || warn "caelestia: restart failed"
+    caelestia shell start -d >/dev/null 2>&1 || warn "caelestia: restart failed"
 fi
 
 mkdir -p "$STATE_DIR" && date +%s >"$STATE_DIR/last-update"
